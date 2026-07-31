@@ -18,7 +18,7 @@ from src.modeling.persistence import (
     save_model,
 )
 from src.modeling.pipeline import run_ml_pipeline
-from src.modeling.preprocessing import build_preprocessing_pipeline, prepare_data
+from src.modeling.preprocessing import build_preprocessing_pipeline, engineer_features, prepare_data
 from src.modeling.trainer import (
     build_model_pipeline,
     cross_validate_model,
@@ -50,5 +50,6 @@ __all__ = [
     "save_all_models",
     # Preprocessing
     "build_preprocessing_pipeline",
+    "engineer_features",
     "prepare_data",
 ]

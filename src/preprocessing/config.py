@@ -37,7 +37,7 @@ COLUMN_ALIASES: Dict[str, str] = {
     "mix id": "Mix",
     "mix design": "Mix",
     "sample": "Mix",
-    # Replacement percentage
+    # Fly ash replacement aliases
     "replacement_percentage": "Replacement_Percentage",
     "replacement percentage": "Replacement_Percentage",
     "replacement (%)": "Replacement_Percentage",
@@ -46,6 +46,10 @@ COLUMN_ALIASES: Dict[str, str] = {
     "fly_ash_percentage": "Replacement_Percentage",
     "fa (%)": "Replacement_Percentage",
     "% replacement": "Replacement_Percentage",
+    "wfs (%)": "Replacement_Percentage",
+    "foundry sand (%)": "Replacement_Percentage",
+    "waste foundry sand (%)": "Replacement_Percentage",
+    "fs (%)": "Replacement_Percentage",
     # Water-cement ratio
     "water_cement_ratio": "Water_Cement_Ratio",
     "water cement ratio": "Water_Cement_Ratio",

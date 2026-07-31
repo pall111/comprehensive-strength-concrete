@@ -104,7 +104,7 @@ def _collect_inputs() -> DesignConstraints:
 
     # 3. Max replacement %
     max_replacement = _input_float(
-        f"\n  3. Maximum Fly Ash Replacement % (0-{REPLACEMENT_MAX}): ",
+        f"\n  3. Maximum WFS (Waste Foundry Sand) Replacement % (0-{REPLACEMENT_MAX}): ",
         min_val=0.0,
     )
 
@@ -192,7 +192,7 @@ def _display_results(results: dict) -> None:
     # Highlight best
     best = recommendations.iloc[0]
     print(f"\n  {BOLD}{GREEN}★ BEST RECOMMENDATION:{RESET}")
-    print(f"    Fly Ash Replacement: {best['Replacement_Percentage']:.1f}%")
+    print(f"    WFS Replacement:     {best['Replacement_Percentage']:.1f}%")
     print(f"    W/C Ratio:           {best['Water_Cement_Ratio']:.3f}")
     print(f"    Predicted Strength:  {best['Predicted_Strength']:.2f} MPa")
     print(f"    Prediction Error:    ±{best['Prediction_Error']:.3f} MPa")

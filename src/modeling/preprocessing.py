@@ -15,9 +15,44 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.modeling.config import FEATURES, RANDOM_STATE, TARGET, TEST_SIZE
+from src.modeling.config import ENGINEERED_FEATURES, FEATURES, RANDOM_STATE, TARGET, TEST_SIZE
 
 logger = logging.getLogger(__name__)
+
+
+def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Create engineered features from the base features.
+
+    Adds interaction terms, polynomial terms, and domain-specific
+    transformations to improve model performance.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame with at least the base FEATURES columns.
+
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with additional engineered columns.
+    """
+    df = df.copy()
+
+    # Interaction terms
+    df["WC_x_Age"] = df["Water_Cement_Ratio"] * df["Age"]
+    df["Replacement_x_Age"] = df["Replacement_Percentage"] * df["Age"]
+    df["Replacement_x_WC"] = df["Replacement_Percentage"] * df["Water_Cement_Ratio"]
+
+    # Polynomial terms
+    df["Age_squared"] = df["Age"] ** 2
+    df["Replacement_squared"] = df["Replacement_Percentage"] ** 2
+
+    # Domain-specific
+    df["Sand_Percentage"] = 100.0 - df["Replacement_Percentage"]
+    df["Log_Age"] = np.log1p(df["Age"])
+
+    logger.info("Engineered %d additional features.", 7)
+    return df
 
 
 def build_preprocessing_pipeline(
@@ -25,13 +60,12 @@ def build_preprocessing_pipeline(
 ) -> ColumnTransformer:
     """Build a sklearn ColumnTransformer for feature preprocessing.
 
-    Applies StandardScaler to all numeric features. Easily extensible
-    to add polynomial features, encoding, etc.
+    Applies StandardScaler to all numeric features.
 
     Parameters
     ----------
     features : list of str, optional
-        Feature column names. Defaults to config.FEATURES.
+        Feature column names. Defaults to config.ENGINEERED_FEATURES.
 
     Returns
     -------
@@ -39,7 +73,7 @@ def build_preprocessing_pipeline(
         Fitted-ready preprocessing transformer.
     """
     if features is None:
-        features = FEATURES
+        features = ENGINEERED_FEATURES
 
     preprocessor = ColumnTransformer(
         transformers=[
@@ -48,7 +82,7 @@ def build_preprocessing_pipeline(
         remainder="drop",
     )
 
-    logger.info("Preprocessing pipeline built for features: %s", features)
+    logger.info("Preprocessing pipeline built for %d features: %s", len(features), features)
     return preprocessor
 
 
@@ -58,21 +92,24 @@ def prepare_data(
     target: Optional[str] = None,
     test_size: Optional[float] = None,
     random_state: Optional[int] = None,
+    use_engineered: bool = True,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
-    """Split DataFrame into train/test sets.
+    """Split DataFrame into train/test sets with optional feature engineering.
 
     Parameters
     ----------
     df : pd.DataFrame
         Input DataFrame with features and target.
     features : list of str, optional
-        Feature column names.
+        Feature column names. If use_engineered=True, uses ENGINEERED_FEATURES.
     target : str, optional
         Target column name.
     test_size : float, optional
         Fraction for test set (default from config).
     random_state : int, optional
         Random seed for reproducibility.
+    use_engineered : bool
+        Whether to add engineered features (default True).
 
     Returns
     -------
@@ -84,8 +121,6 @@ def prepare_data(
     ValueError
         If required columns are missing from the DataFrame.
     """
-    if features is None:
-        features = FEATURES
     if target is None:
         target = TARGET
     if test_size is None:
@@ -93,13 +128,28 @@ def prepare_data(
     if random_state is None:
         random_state = RANDOM_STATE
 
-    # Validate columns exist
-    required = features + [target]
-    missing = [c for c in required if c not in df.columns]
+    # Ensure base features exist
+    base_required = FEATURES + [target]
+    missing = [c for c in base_required if c not in df.columns]
     if missing:
         raise ValueError(f"Missing columns in DataFrame: {missing}")
 
+    # Apply feature engineering
+    if use_engineered:
+        df = engineer_features(df)
+        if features is None:
+            features = ENGINEERED_FEATURES
+    else:
+        if features is None:
+            features = FEATURES
+
+    # Validate all feature columns exist
+    missing_feats = [c for c in features if c not in df.columns]
+    if missing_feats:
+        raise ValueError(f"Missing engineered features: {missing_feats}")
+
     # Drop rows with NaN in features or target
+    required = features + [target]
     df_clean = df[required].dropna().reset_index(drop=True)
     if len(df_clean) < len(df):
         logger.warning(
@@ -114,7 +164,7 @@ def prepare_data(
     )
 
     logger.info(
-        "Data split: train=%d, test=%d (%.0f%% test)",
-        len(X_train), len(X_test), test_size * 100,
+        "Data split: train=%d, test=%d (%.0f%% test), features=%d",
+        len(X_train), len(X_test), test_size * 100, len(features),
     )
     return X_train, X_test, y_train, y_test

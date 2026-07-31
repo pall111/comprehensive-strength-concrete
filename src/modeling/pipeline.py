@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import pandas as pd
 
-from src.modeling.config import FEATURES, MODELS_DIR, RESULTS_DIR, TARGET
+from src.modeling.config import ENGINEERED_FEATURES, FEATURES, MODELS_DIR, RESULTS_DIR, TARGET
 from src.modeling.evaluator import compare_models, get_best_model
 from src.modeling.persistence import save_all_models, save_model
 from src.modeling.preprocessing import prepare_data
@@ -66,7 +66,7 @@ def run_ml_pipeline(
         - saved_paths: dict of model_name -> file path (if saved)
     """
     if features is None:
-        features = FEATURES
+        features = ENGINEERED_FEATURES
     if target is None:
         target = TARGET
 

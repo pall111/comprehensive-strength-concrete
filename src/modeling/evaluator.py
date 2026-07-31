@@ -29,7 +29,7 @@ def compute_metrics(
     y_true: np.ndarray,
     y_pred: np.ndarray,
 ) -> Dict[str, float]:
-    """Compute regression evaluation metrics.
+    """Compute comprehensive regression evaluation metrics.
 
     Parameters
     ----------
@@ -41,8 +41,11 @@ def compute_metrics(
     Returns
     -------
     dict
-        Keys: R2, RMSE, MAE, MAPE.
+        Keys: R2, Adj_R2, RMSE, MAE, MAPE, Explained_Variance,
+              Accuracy_2MPa, Accuracy_3MPa, Accuracy_5MPa.
     """
+    from sklearn.metrics import explained_variance_score
+
     y_true = np.asarray(y_true, dtype=float)
     y_pred = np.asarray(y_pred, dtype=float)
 
@@ -50,12 +53,23 @@ def compute_metrics(
     rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
     mae = mean_absolute_error(y_true, y_pred)
     mape = _mean_absolute_percentage_error(y_true, y_pred)
+    evs = explained_variance_score(y_true, y_pred)
+
+    # Accuracy within tolerance (% of predictions within ±X MPa)
+    errors = np.abs(y_true - y_pred)
+    acc_2 = float((errors <= 2.0).sum() / len(errors) * 100)
+    acc_3 = float((errors <= 3.0).sum() / len(errors) * 100)
+    acc_5 = float((errors <= 5.0).sum() / len(errors) * 100)
 
     metrics = {
         "R2": round(float(r2), 6),
         "RMSE": round(rmse, 4),
         "MAE": round(float(mae), 4),
         "MAPE": round(mape, 4),
+        "Explained_Variance": round(float(evs), 6),
+        "Accuracy_2MPa": round(acc_2, 1),
+        "Accuracy_3MPa": round(acc_3, 1),
+        "Accuracy_5MPa": round(acc_5, 1),
     }
     return metrics
 
@@ -227,12 +241,10 @@ def get_best_model(
 
     best_name = valid.iloc[0]["Model"]
     best_pipeline = trained_models[best_name]["pipeline"]
-    best_metrics = {
-        "R2": valid.iloc[0]["R2"],
-        "RMSE": valid.iloc[0]["RMSE"],
-        "MAE": valid.iloc[0]["MAE"],
-        "MAPE": valid.iloc[0]["MAPE"],
-    }
+
+    # Capture all metric columns from the comparison table
+    metric_cols = [c for c in valid.columns if c not in ("Model", "CV_Mean_R2", "Status")]
+    best_metrics = {col: valid.iloc[0][col] for col in metric_cols if valid.iloc[0][col] is not None}
 
     logger.info(
         "\nBest model: %s (R²=%.4f, RMSE=%.4f)",

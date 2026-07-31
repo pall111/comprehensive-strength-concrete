@@ -24,7 +24,7 @@ SHAP_OUTPUT_DIR: str = "outputs/recommendations/shap"
 
 # Feature display names
 FEATURE_DISPLAY: Dict[str, str] = {
-    "Replacement_Percentage": "Fly Ash Replacement",
+    "Replacement_Percentage": "WFS Replacement",
     "Water_Cement_Ratio": "Water Cement Ratio",
     "Age": "Curing Age",
 }
@@ -229,19 +229,19 @@ def _generate_engineering_explanation(
         if feat_key == "Replacement_Percentage":
             if shap_val > 0:
                 paragraphs.append(
-                    f"The model recommends approximately {feat_val:.1f}% fly ash "
+                    f"The model recommends approximately {feat_val:.1f}% Waste Foundry Sand (WFS) "
                     f"replacement because SHAP indicates that this replacement level "
                     f"contributes positively ({shap_val:+.2f} MPa) to compressive "
-                    f"strength while maintaining a sustainable cement replacement ratio. "
-                    f"Increasing fly ash beyond this level causes the marginal "
+                    f"strength while maintaining sustainable utilization of waste material. "
+                    f"Increasing WFS beyond this level causes the marginal "
                     f"contribution to become negative."
                 )
             else:
                 paragraphs.append(
-                    f"At {feat_val:.1f}% fly ash replacement, SHAP shows a negative "
+                    f"At {feat_val:.1f}% WFS replacement, SHAP shows a negative "
                     f"contribution ({shap_val:+.2f} MPa), suggesting that this level "
                     f"slightly reduces strength compared to the baseline. However, "
-                    f"this is offset by sustainability benefits."
+                    f"this is offset by sustainability benefits of waste utilization."
                 )
 
         elif feat_key == "Water_Cement_Ratio":

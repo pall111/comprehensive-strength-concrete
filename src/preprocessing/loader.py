@@ -283,11 +283,12 @@ def _try_structured_load(
 
 
 def _extract_replacement_pct(mix_name) -> Optional[float]:
-    """Extract fly ash replacement percentage from a mix designation.
+    """Extract WFS (Waste Foundry Sand) replacement percentage from a mix designation.
 
     Patterns handled:
-    - 'CM' or 'FS100' → 0.0 (control mix)
-    - 'O100S90FS10' → 10.0
+    - 'CM' → 0.0 (control mix, 0% WFS)
+    - 'FS100' → 0.0 (100% foundry sand only — special reference mix)
+    - 'O100S90FS10' → 10.0 (10% natural sand replaced by WFS)
     - 'O100S85FS17.5' → 17.5
     """
     import re

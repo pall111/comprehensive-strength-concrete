@@ -113,7 +113,7 @@ def format_recommendations_table(
 
     # Rename for display
     rename_map = {
-        "Replacement_Percentage": "Fly Ash %",
+        "Replacement_Percentage": "WFS %",
         "Water_Cement_Ratio": "W/C Ratio",
         "Predicted_Strength": "Predicted Strength",
         "Prediction_Error": "Error",
