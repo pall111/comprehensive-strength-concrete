@@ -134,6 +134,10 @@ def prepare_data(
     if missing:
         raise ValueError(f"Missing columns in DataFrame: {missing}")
 
+    # Aggregate to grouped means to eliminate specimen-level noise
+    logger.info("Aggregating specimens to mix-level grouped means (collapsing replicates)...")
+    df = df.groupby(FEATURES)[target].mean().reset_index()
+
     # Apply feature engineering
     if use_engineered:
         df = engineer_features(df)

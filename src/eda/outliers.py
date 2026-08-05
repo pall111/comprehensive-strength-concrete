@@ -177,7 +177,6 @@ def plot_outlier_boxplot(
 
     bp = ax.boxplot(
         [df[col].dropna().values for col in columns],
-        labels=columns,
         whis=factor,
         patch_artist=True,
         flierprops={
@@ -197,6 +196,9 @@ def plot_outlier_boxplot(
     for patch in bp["boxes"]:
         patch.set_facecolor(COLOR_FILL)
         patch.set_alpha(0.4)
+
+    ax.set_xticks(range(1, len(columns) + 1))
+    ax.set_xticklabels(columns)
 
     format_axis(ax, title=title, ylabel="Value")
     ax.tick_params(axis="x", rotation=30)

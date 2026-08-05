@@ -145,7 +145,9 @@ raw_scores = cv_summary.attrs["raw_scores"]
 fig, ax = plt.subplots(figsize=(10, 6))
 model_order = cv_summary["Model"].tolist()
 box_data = [raw_scores[m] for m in model_order]
-bp = ax.boxplot(box_data, labels=model_order, patch_artist=True, showmeans=True)
+bp = ax.boxplot(box_data, patch_artist=True, showmeans=True)
+ax.set_xticks(range(1, len(model_order) + 1))
+ax.set_xticklabels(model_order)
 for patch in bp["boxes"]:
     patch.set_facecolor("#3498DB")
     patch.set_alpha(0.5)

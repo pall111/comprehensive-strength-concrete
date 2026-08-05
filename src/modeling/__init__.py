@@ -10,6 +10,8 @@ from src.modeling.evaluator import (
     compute_metrics,
     evaluate_model,
     get_best_model,
+    repeated_cv_comparison,
+    pairwise_significance_matrix,
 )
 from src.modeling.persistence import (
     load_model,
@@ -27,6 +29,13 @@ from src.modeling.trainer import (
     train_model,
     tune_model,
 )
+from src.modeling.empirical import (
+    benchmark_against_ml,
+)
+from src.modeling.uncertainty import (
+    bootstrap_prediction_interval,
+    plot_prediction_interval_curve,
+)
 
 __all__ = [
     # Pipeline
@@ -43,6 +52,13 @@ __all__ = [
     "evaluate_model",
     "compare_models",
     "get_best_model",
+    "repeated_cv_comparison",
+    "pairwise_significance_matrix",
+    # Empirical
+    "benchmark_against_ml",
+    # Uncertainty
+    "bootstrap_prediction_interval",
+    "plot_prediction_interval_curve",
     # Persistence
     "save_model",
     "load_model",

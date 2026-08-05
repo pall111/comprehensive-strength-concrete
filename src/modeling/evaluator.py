@@ -257,3 +257,107 @@ def get_best_model(
         "metrics": best_metrics,
         "comparison_table": comparison,
     }
+
+
+def repeated_cv_comparison(
+    pipelines: Dict[str, Pipeline],
+    X: pd.DataFrame,
+    y: pd.Series,
+    n_repeats: int = 5,
+    n_folds: int = 5,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Run repeated cross-validation to compare model stability.
+
+    Parameters
+    ----------
+    pipelines : dict
+        Dict mapping model names to sklearn Pipeline objects.
+    X : pd.DataFrame
+        Features.
+    y : pd.Series
+        Target.
+    n_repeats : int
+        Number of times to repeat cross-validation.
+    n_folds : int
+        Number of splits per cross-validation run.
+    random_state : int
+        Seed for reproducibility.
+
+    Returns
+    -------
+    pd.DataFrame
+        Table with Model, Mean (R2), and Std (R2), sorted by Mean R2.
+        Also contains `raw_scores` attribute dictionary mapping model names
+        to arrays of 25 R2 scores.
+    """
+    from sklearn.model_selection import RepeatedKFold, cross_val_score
+
+    cv = RepeatedKFold(n_splits=n_folds, n_repeats=n_repeats, random_state=random_state)
+    raw_scores = {}
+    rows = []
+
+    logger.info("Running repeated cross-validation comparison (%d repeats x %d folds)...", n_repeats, n_folds)
+
+    for name, pipeline in pipelines.items():
+        # Evaluate using R2 score
+        scores = cross_val_score(pipeline, X, y, cv=cv, scoring="r2", n_jobs=-1)
+        raw_scores[name] = scores
+        rows.append({
+            "Model": name,
+            "Mean": float(np.mean(scores)),
+            "Std": float(np.std(scores)),
+        })
+
+    result_df = pd.DataFrame(rows)
+    result_df = result_df.sort_values("Mean", ascending=False).reset_index(drop=True)
+    result_df.attrs["raw_scores"] = raw_scores
+    return result_df
+
+
+def pairwise_significance_matrix(
+    raw_scores: Dict[str, np.ndarray],
+    alpha: float = 0.05,
+) -> pd.DataFrame:
+    """Perform pairwise Wilcoxon signed-rank significance tests on CV scores.
+
+    Parameters
+    ----------
+    raw_scores : dict
+        Dict mapping model names to arrays of R2 scores.
+    alpha : float
+        Significance threshold (default 0.05).
+
+    Returns
+    -------
+    pd.DataFrame
+        Table of pairwise comparisons with p-values and significance.
+    """
+    from scipy.stats import wilcoxon
+
+    models = list(raw_scores.keys())
+    rows = []
+
+    for i in range(len(models)):
+        for j in range(i + 1, len(models)):
+            m1, m2 = models[i], models[j]
+            scores1 = raw_scores[m1]
+            scores2 = raw_scores[m2]
+
+            diff = scores1 - scores2
+            if np.all(diff == 0):
+                p_val = 1.0
+            else:
+                try:
+                    stat, p_val = wilcoxon(scores1, scores2)
+                except Exception as e:
+                    logger.warning("Wilcoxon test failed for %s vs %s: %s. Using p=1.0.", m1, m2, str(e))
+                    p_val = 1.0
+
+            rows.append({
+                "Comparison": f"{m1} vs {m2}",
+                "p_value": float(p_val),
+                "Significant": bool(p_val < alpha),
+            })
+
+    return pd.DataFrame(rows)

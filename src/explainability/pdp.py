@@ -67,6 +67,7 @@ def plot_pdp(
         Matplotlib Figure.
     """
     plt.rcParams.update(EXPLAINABILITY_RC)
+    X = X.copy().astype(float)
 
     if isinstance(features, str):
         features = [features]
@@ -163,6 +164,7 @@ def plot_ice(
         Matplotlib Figure.
     """
     plt.rcParams.update(EXPLAINABILITY_RC)
+    X = X.copy().astype(float)
 
     if figsize is None:
         figsize = FIGSIZE_ICE
@@ -253,6 +255,7 @@ def plot_pdp_grid(
         Matplotlib Figure.
     """
     plt.rcParams.update(EXPLAINABILITY_RC)
+    X = X.copy().astype(float)
 
     if features is None:
         features = list(X.columns)
